@@ -3,9 +3,13 @@
 from ._version import __version__, __version_info__
 from .xaabb import RenphoAABBScale
 from .const import (
+    BMI_KEY,
     BODY_FAT_KEY,
+    IMPEDANCE_CH_KEYS,
     RESISTANCE_1_KEY,
     RESISTANCE_2_KEY,
+    SKELETAL_MUSCLE_PCT_KEY,
+    VISCERAL_FAT_KEY,
     WEIGHT_KEY,
 )
 from .data import BluetoothScanningMode, ScaleData, WeightUnit
@@ -40,4 +44,8 @@ __all__ = [
     "BODY_FAT_KEY",
     "RESISTANCE_1_KEY",
     "RESISTANCE_2_KEY",
+    "BMI_KEY",
+    "SKELETAL_MUSCLE_PCT_KEY",
+    "VISCERAL_FAT_KEY",
+    "IMPEDANCE_CH_KEYS",
 ]
