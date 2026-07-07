@@ -12,6 +12,15 @@ BODY_FAT_KEY = "body_fat"
 RESISTANCE_1_KEY = "resistance_1"
 RESISTANCE_2_KEY = "resistance_2"
 
+# Additional measurement keys used by the 0x55aa (MorphoScan) protocol.
+BMI_KEY = "bmi"
+SKELETAL_MUSCLE_PCT_KEY = "skeletal_muscle_percentage"
+VISCERAL_FAT_KEY = "visceral_fat"
+# Ten raw per-measurement impedance channels. Only ch3/ch8 are known to
+# coincide with a displayed per-limb cell (Left-Leg 20k/100k) across sessions;
+# the rest are unidentified, so keys are deliberately neutral.
+IMPEDANCE_CH_KEYS = tuple(f"impedance_ch{i}" for i in range(10))
+
 __all__ = [
     "NOTIFY_CHARACTERISTIC_UUID",
     "COMMAND_CHARACTERISTIC_UUID",
@@ -21,4 +30,8 @@ __all__ = [
     "BODY_FAT_KEY",
     "RESISTANCE_1_KEY",
     "RESISTANCE_2_KEY",
+    "BMI_KEY",
+    "SKELETAL_MUSCLE_PCT_KEY",
+    "VISCERAL_FAT_KEY",
+    "IMPEDANCE_CH_KEYS",
 ]
