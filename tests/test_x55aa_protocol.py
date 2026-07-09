@@ -10,7 +10,7 @@ from __future__ import annotations
 from renpho_escs20m.const import (
     BMI_KEY,
     BODY_FAT_KEY,
-    IMPEDANCE_CH_KEYS,
+    IMPEDANCE_KEYS,
     SKELETAL_MUSCLE_PCT_KEY,
     VISCERAL_FAT_KEY,
     WEIGHT_KEY,
@@ -112,12 +112,12 @@ def test_parse_final_record_full():
     assert m[BMI_KEY] == 28.3
     assert m[SKELETAL_MUSCLE_PCT_KEY] == 42.1
     assert m[VISCERAL_FAT_KEY] == 11
-    channels = [m[k] for k in IMPEDANCE_CH_KEYS]
-    assert channels == [3294, 3237, 2118, 2196, 156, 3020, 2647, 2015, 1976, 446]
-    # golden-vector value checks (limb labels are NOT asserted — unresolved).
-    # ch3/ch8 coincide with Left-Leg 20k/100k across sessions; treat as values only.
-    assert m["impedance_ch3"] == 2196
-    assert m["impedance_ch8"] == 1976
+    # Per-segment impedances (ohms), in wire order — verified against the report:
+    #   [Trunk, L-arm, R-arm, L-leg, R-leg] @ 20 kHz then @ 100 kHz.
+    impedances = [m[k] for k in IMPEDANCE_KEYS]
+    assert impedances == [22.2, 323.7, 314.2, 219.6, 220.4, 20.4, 290.3, 278.3, 197.6, 198.2]
+    assert m["impedance_left_arm_20khz"] == 323.7
+    assert m["impedance_right_leg_100khz"] == 198.2
 
 
 def test_parse_weight_only_frame():
@@ -133,5 +133,7 @@ def test_new_measurement_keys_exist():
     assert BMI_KEY == "bmi"
     assert SKELETAL_MUSCLE_PCT_KEY == "skeletal_muscle_percentage"
     assert VISCERAL_FAT_KEY == "visceral_fat"
-    assert IMPEDANCE_CH_KEYS == tuple(f"impedance_ch{i}" for i in range(10))
-    assert len(IMPEDANCE_CH_KEYS) == 10
+    assert len(IMPEDANCE_KEYS) == 10
+    assert IMPEDANCE_KEYS[0] == "impedance_trunk_20khz"
+    assert IMPEDANCE_KEYS[1] == "impedance_left_arm_20khz"
+    assert IMPEDANCE_KEYS[9] == "impedance_right_leg_100khz"

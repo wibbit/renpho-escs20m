@@ -5,7 +5,7 @@ from .xaabb import RenphoAABBScale
 from .const import (
     BMI_KEY,
     BODY_FAT_KEY,
-    IMPEDANCE_CH_KEYS,
+    IMPEDANCE_KEYS,
     RESISTANCE_1_KEY,
     RESISTANCE_2_KEY,
     SKELETAL_MUSCLE_PCT_KEY,
@@ -47,5 +47,5 @@ __all__ = [
     "BMI_KEY",
     "SKELETAL_MUSCLE_PCT_KEY",
     "VISCERAL_FAT_KEY",
-    "IMPEDANCE_CH_KEYS",
+    "IMPEDANCE_KEYS",
 ]

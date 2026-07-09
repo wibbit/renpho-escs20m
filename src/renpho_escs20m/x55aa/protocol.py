@@ -16,7 +16,7 @@ from typing import NamedTuple
 from ..const import (
     BMI_KEY,
     BODY_FAT_KEY,
-    IMPEDANCE_CH_KEYS,
+    IMPEDANCE_KEYS,
     SKELETAL_MUSCLE_PCT_KEY,
     VISCERAL_FAT_KEY,
     WEIGHT_KEY,
@@ -39,10 +39,18 @@ FRAG_LAST = 0xAF
 
 _HEADER_LEN = 5             # magic(2) + type(1) + 0x00(1) + len(1)
 
-# Final-record (0x25) body layout.
-_IMPEDANCE_COUNT = 10
-_IMPEDANCE_OFFSET = 8       # first impedance value
-_TRAILER_OFFSET = 28       # 4x BE16 composition trailer
+# Final-record (0x25) body layout (offsets are into the body, i.e. frame minus the
+# 5-byte header). Verified against the manufacturer app's per-limb report.
+#   body[2:6]   weight        BE32 / 100  (kg)
+#   body[6]     impedance count (= 10)
+#   body[7:27]  10 x BE16 / 10 (ohm) per-segment impedance (see IMPEDANCE_KEYS order)
+#   body[28:30] body-fat %    BE16 / 10
+#   body[30:32] BMI           BE16 / 10
+#   body[32:34] skeletal-muscle % BE16 / 10
+#   body[34:36] visceral fat  BE16
+_WEIGHT_OFFSET = 2
+_IMPEDANCE_OFFSET = 7
+_COMPOSITION_OFFSET = 28
 
 
 class Frame(NamedTuple):
@@ -128,26 +136,24 @@ def _u16_be(b: bytes, i: int) -> int:
     return (b[i] << 8) | b[i + 1]
 
 
-def _u16_le(b: bytes, i: int) -> int:
-    return b[i] | (b[i + 1] << 8)
+def _u32_be(b: bytes, i: int) -> int:
+    return (b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]
 
 
 def _parse_final_record(body: bytes) -> dict[str, float | int] | None:
-    """Decode a final-record (0x25) body.
+    """Decode a final-record (0x25) body into a measurements dict.
 
-    Layout: ``[4:6]`` weight BE/100, ``[8:28]`` ten LE16 impedance channels,
-    ``[28:36]`` four BE16 composition fields (body-fat %, BMI, skeletal-muscle
-    %, visceral fat).
+    All multi-byte values are big-endian. See the offset map above.
     """
-    if len(body) < _TRAILER_OFFSET + 8:
+    if len(body) < _COMPOSITION_OFFSET + 8:
         return None
-    result: dict[str, float | int] = {WEIGHT_KEY: _u16_be(body, 4) / 100}
-    for i, key in enumerate(IMPEDANCE_CH_KEYS):
-        result[key] = _u16_le(body, _IMPEDANCE_OFFSET + 2 * i)
-    result[BODY_FAT_KEY] = _u16_be(body, _TRAILER_OFFSET) / 10
-    result[BMI_KEY] = _u16_be(body, _TRAILER_OFFSET + 2) / 10
-    result[SKELETAL_MUSCLE_PCT_KEY] = _u16_be(body, _TRAILER_OFFSET + 4) / 10
-    result[VISCERAL_FAT_KEY] = _u16_be(body, _TRAILER_OFFSET + 6)
+    result: dict[str, float | int] = {WEIGHT_KEY: _u32_be(body, _WEIGHT_OFFSET) / 100}
+    for i, key in enumerate(IMPEDANCE_KEYS):
+        result[key] = _u16_be(body, _IMPEDANCE_OFFSET + 2 * i) / 10
+    result[BODY_FAT_KEY] = _u16_be(body, _COMPOSITION_OFFSET) / 10
+    result[BMI_KEY] = _u16_be(body, _COMPOSITION_OFFSET + 2) / 10
+    result[SKELETAL_MUSCLE_PCT_KEY] = _u16_be(body, _COMPOSITION_OFFSET + 4) / 10
+    result[VISCERAL_FAT_KEY] = _u16_be(body, _COMPOSITION_OFFSET + 6)
     return result
 
 
@@ -162,6 +168,6 @@ def parse_measurement(frame: bytes) -> dict[str, float | int] | None:
         return None
     if parsed.type == TYPE_FINAL:
         return _parse_final_record(parsed.body)
-    if parsed.type == TYPE_WEIGHT and len(parsed.body) >= 6:
-        return {WEIGHT_KEY: _u16_be(parsed.body, 4) / 100}
+    if parsed.type == TYPE_WEIGHT and len(parsed.body) >= _WEIGHT_OFFSET + 4:
+        return {WEIGHT_KEY: _u32_be(parsed.body, _WEIGHT_OFFSET) / 100}
     return None

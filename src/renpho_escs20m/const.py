@@ -16,10 +16,21 @@ RESISTANCE_2_KEY = "resistance_2"
 BMI_KEY = "bmi"
 SKELETAL_MUSCLE_PCT_KEY = "skeletal_muscle_percentage"
 VISCERAL_FAT_KEY = "visceral_fat"
-# Ten raw per-measurement impedance channels. Only ch3/ch8 are known to
-# coincide with a displayed per-limb cell (Left-Leg 20k/100k) across sessions;
-# the rest are unidentified, so keys are deliberately neutral.
-IMPEDANCE_CH_KEYS = tuple(f"impedance_ch{i}" for i in range(10))
+# Ten per-segment impedances (ohms), in the fixed on-wire order:
+# [Trunk, Left-Arm, Right-Arm, Left-Leg, Right-Leg] at 20 kHz then 100 kHz.
+# Verified against the manufacturer app's per-limb report across sessions.
+IMPEDANCE_KEYS = (
+    "impedance_trunk_20khz",
+    "impedance_left_arm_20khz",
+    "impedance_right_arm_20khz",
+    "impedance_left_leg_20khz",
+    "impedance_right_leg_20khz",
+    "impedance_trunk_100khz",
+    "impedance_left_arm_100khz",
+    "impedance_right_arm_100khz",
+    "impedance_left_leg_100khz",
+    "impedance_right_leg_100khz",
+)
 
 __all__ = [
     "NOTIFY_CHARACTERISTIC_UUID",
@@ -33,5 +44,5 @@ __all__ = [
     "BMI_KEY",
     "SKELETAL_MUSCLE_PCT_KEY",
     "VISCERAL_FAT_KEY",
-    "IMPEDANCE_CH_KEYS",
+    "IMPEDANCE_KEYS",
 ]
